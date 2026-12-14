@@ -13,7 +13,7 @@ public static class GeneratedSurface
     public const string FirstVersion = "1.3.0.0";
 
     /// <summary>API 面の表の最後の版（これより新しい版の変化は、生成に入っていない）。</summary>
-    public const string LatestVersion = "1.5.9.0";
+    public const string LatestVersion = "1.5.11.0";
 
     /// <summary>生成の対象外にしたエンドポイント（キー → 理由）。</summary>
     public static IReadOnlyDictionary<string, string> Excluded { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
