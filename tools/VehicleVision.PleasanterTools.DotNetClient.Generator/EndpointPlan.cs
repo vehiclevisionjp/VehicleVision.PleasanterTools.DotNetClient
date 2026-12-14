@@ -96,7 +96,10 @@ internal sealed class EndpointPlan
             : throw new GenerationException($"{item.Key}: 本文の送り方が分かりません（input: {input.ToJsonString()}）。");
         var response = v["response"]!;
         var getMembers = Strings(response["getMembers"]);
-        var kind = (string?)response["returnType"] == "FileStreamResult" ? ResponseKind.Binary
+        // 1.5.10.0 で getstream は、失敗時の ApiResults.Error を返せるよう戻り値を IActionResult へ広げたが、成功時は従来どおりファイル。
+        // 過去の版でファイルだったものは、ファイルのまま扱う（戻り値の型を変えて公開 API を壊さない）。
+        var returnsFile = item.Revisions.Any(r => (string?)r.Value?["response"]?["returnType"] == "FileStreamResult");
+        var kind = returnsFile ? ResponseKind.Binary
             : getMembers.Count > 0 ? ResponseKind.Envelope
             : ResponseKind.Untyped;
         if (transport != Transport.Json && kind != ResponseKind.Untyped)

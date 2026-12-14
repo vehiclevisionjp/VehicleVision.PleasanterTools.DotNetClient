@@ -42,6 +42,20 @@ public partial class SiteSettings
         Dialog = 20,
     }
 
+    /// <summary>Pleasanter の型 <c>Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes</c>。Pleasanter 1.5.11.0 から在る。</summary>
+    [Since("1.5.11.0")]
+    public enum ProcessNotificationModes
+    {
+        [Since("1.5.11.0")]
+        Production = 0,
+
+        [Since("1.5.11.0")]
+        Disabled = 1,
+
+        [Since("1.5.11.0")]
+        Alternative = 2,
+    }
+
     /// <summary>Pleasanter の型 <c>Pleasanter.Libraries.Settings.SiteSettings.RoundingTypes</c>。Pleasanter 1.3.4.0 から在る。</summary>
     [Since("1.3.4.0")]
     public enum RoundingTypes
@@ -435,6 +449,21 @@ public partial class SiteSettings
 
     [Since("1.3.17.0")]
     public global::System.Collections.Generic.Dictionary<string, global::VehicleVision.PleasanterTools.DotNetClient.Models.PermissionsTypes>? PermissionForUpdating { get; set; }
+
+    [Since("1.5.11.0")]
+    public string? ProcessNotificationAlternativeAddress { get; set; }
+
+    [Since("1.5.11.0")]
+    public string? ProcessNotificationAlternativePrefix { get; set; }
+
+    [Since("1.5.11.0")]
+    public string? ProcessNotificationAlternativeToken { get; set; }
+
+    [Since("1.5.11.0")]
+    public global::VehicleVision.PleasanterTools.DotNetClient.Models.Notification.Types? ProcessNotificationAlternativeType { get; set; }
+
+    [Since("1.5.11.0")]
+    public global::VehicleVision.PleasanterTools.DotNetClient.Models.SiteSettings.ProcessNotificationModes? ProcessNotificationMode { get; set; }
 
     [Since("1.4.10.0")]
     public bool? ProcessOutputFormulaLogs { get; set; }
