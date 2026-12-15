@@ -7,9 +7,10 @@
 #   CONTRACT_PROJECT          compose のプロジェクト名。**既定は dotnetclient-contract。** 後片付けはこの名前のものだけに行う
 #   CONTRACT_PLEASANTER_PORT  Pleasanter の公開ポート（127.0.0.1 のみ。既定 18095）
 #   CONTRACT_PLEASANTER_TAG   implem/pleasanter のタグ（既定は compose.yaml のもの）
-#   CONTRACT_SKIP_DOCKER=1    Docker を扱わず、PLEASANTER_BASE_URL・PLEASANTER_API_KEY で渡された既存の Pleasanter に当てる（Actions のサービスコンテナ用）
+#   CONTRACT_SKIP_DOCKER=1    Docker を扱わず、PLEASANTER_BASE_URL・PLEASANTER_API_KEY で渡された既存の Pleasanter に当てる（Actions のサービスコンテナ用）。
+#                             Cookie 認証の試験は、PLEASANTER_LOGIN_ID（省略時 Administrator）・PLEASANTER_LOGIN_PASSWORD も渡したときだけ動く（渡さなければ読み飛ばす）
 #
-# DB のパスワードと API キーは、実行のたびに乱数で作る。画面にもログにも出さない（--keep のときも出さない）。
+# DB のパスワードと API キーと Administrator のログインパスワードは、実行のたびに乱数で作る。画面にもログにも出さない（--keep のときも出さない）。
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -103,6 +104,31 @@ if [ "$ok" != "1" ]; then
   exit 1
 fi
 
+# Cookie 認証の試験（Issue #150）のため、Administrator の初期パスワードを、この実行だけの乱数へ変える
+# （初回ログインではパスワードの変更が要る。画面の POST と同じ /users/authenticate → /users/changepasswordatlogin）。パスワードは標準入力で渡し、画面にもログにも出さない
+login_password="Ck-$(openssl rand -hex 12)Aa1"
+change_form() {
+  printf 'Users_LoginId=Administrator&Users_Password=%s&Users_ChangedPassword=%s&Users_ChangedPasswordValidator=%s&ReturnUrl=' "$1" "$login_password" "$login_password"
+}
+cookie_jar="$(mktemp)"
+# Windows のネイティブの curl は、MSYS のパス（一時ファイル・/dev/null）を読めない（MSYS_NO_PATHCONV=1 で自動変換を止めているため、ここで直す）
+cookie_jar_arg="$cookie_jar"
+null_device="/dev/null"
+if command -v cygpath >/dev/null 2>&1; then
+  cookie_jar_arg="$(cygpath -m "$cookie_jar")"
+  null_device="$(cygpath -m /dev/null)"
+fi
+curl -s -o "$null_device" -c "$cookie_jar_arg" -b "$cookie_jar_arg" "$base/users/login"
+curl -s -o "$null_device" -c "$cookie_jar_arg" -b "$cookie_jar_arg" -X POST "$base/users/authenticate" --data 'Users_LoginId=Administrator&Users_Password=pleasanter&ReturnUrl='
+if ! change_form pleasanter | curl -s -c "$cookie_jar_arg" -b "$cookie_jar_arg" -X POST "$base/users/changepasswordatlogin" --data @- | grep -q '"Method":"Href"'; then
+  rm -f "$cookie_jar"
+  echo "Administrator の初期パスワードを変えられない（Cookie 認証の試験を動かせない）" >&2
+  exit 1
+fi
+rm -f "$cookie_jar"
+
 export PLEASANTER_BASE_URL="$base"
 export PLEASANTER_API_KEY="$api_key"
+export PLEASANTER_LOGIN_ID="Administrator"
+export PLEASANTER_LOGIN_PASSWORD="$login_password"
 run_tests
