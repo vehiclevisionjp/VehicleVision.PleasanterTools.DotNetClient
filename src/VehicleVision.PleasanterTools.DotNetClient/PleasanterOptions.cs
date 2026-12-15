@@ -33,7 +33,7 @@ public enum UnknownServerVersionBehavior
 public sealed class PleasanterOptions
 {
     /// <summary>API のバージョンの既定。</summary>
-    /// <remarks>Pleasanter の <c>App_Data/Parameters/Api.json</c> の <c>Version</c> と同じ値（1.3.13.0〜1.5.9.0 で変わっていない。1.3.12.0 以前は <c>Api.json</c> に <c>Version</c> が無く、サーバー側の既定は 1.000。Issue #80）。</remarks>
+    /// <remarks>Pleasanter の <c>App_Data/Parameters/Api.json</c> の <c>Version</c> と同じ値（1.3.13.0〜1.5.11.0 で変わっていない。1.3.12.0 以前は <c>Api.json</c> に <c>Version</c> が無く、サーバー側の既定は 1.000。Issue #80）。</remarks>
     public const decimal DefaultApiVersion = 1.1m;
 
     /// <summary>1 回の呼び出しの上限の既定。</summary>
@@ -47,7 +47,7 @@ public sealed class PleasanterOptions
 
     /// <summary>ベース URL。末尾のスラッシュは付けない。</summary>
     /// <remarks>
-    /// API キーはリクエストの本文に載るため、次を満たさない URL は、通信の前に <see cref="ArgumentException"/> で拒否する（<see cref="Validate"/>）。
+    /// API キー（と認証 Cookie）はリクエストに載るため、次を満たさない URL は、通信の前に <see cref="ArgumentException"/> で拒否する（<see cref="Validate"/>）。
     /// <list type="bullet">
     /// <item><description><c>https</c> であること。<c>http</c> はループバック（<c>localhost</c>・<c>127.0.0.1</c>・<c>[::1]</c>）だけ</description></item>
     /// <item><description>資格情報（<c>user:pass@</c>）・クエリ（<c>?</c>）・フラグメント（<c>#</c>）を含まないこと</description></item>
@@ -67,7 +67,55 @@ public sealed class PleasanterOptions
     public bool AllowInsecureHttp { get; init; }
 
     /// <summary>API キー。**サーバ側だけが持つ。ブラウザへ渡さない。**</summary>
-    public required string ApiKey { get; init; }
+    /// <remarks>
+    /// <para>認証は、<see cref="ApiKey"/> と <see cref="AuthenticationCookie"/> の<b>どちらか 1 つ</b>だけを設定する（通信の前の <see cref="Validate"/> で検査する。両方・どちらも無しは <see cref="ArgumentException"/>）。
+    /// 空文字・空白だけは設定されていないものとして扱う。</para>
+    /// <para>Cookie 認証だけを使う場合は設定しない（既定は空）。<c>required</c> は外したが、API キーで認証する従来のコードは、そのまま動く。</para>
+    /// </remarks>
+    public string ApiKey { get; init; } = string.Empty;
+
+    /// <summary>
+    /// API キーの代わりに、ログイン済みの利用者の認証 Cookie（<c>.AspNetCore.Cookies</c>）で認証する。<b>サーバ側だけが持つ。ブラウザへ渡さない。</b>
+    /// </summary>
+    /// <remarks>
+    /// <para>設定すると、本文に <c>ApiKey</c> を載せず、<c>Authorization: Bearer</c> も付けず、<c>Cookie</c> ヘッダを付けて送る。
+    /// 利用者ごとのセッションなので、<see cref="IPleasanterOptionsProvider"/> が<b>呼び出しごと</b>に、その利用者の Cookie を入れた設定を返す形で使う
+    /// （<see cref="WithAuthenticationCookie(string)"/> が、ほかの設定を引き継いだ複製を作る）。</para>
+    /// <para>値は <c>Cookie</c> ヘッダの中身の形（<c>name=value; name2=value2</c>。リクエストの <c>Cookie</c> ヘッダをそのまま渡してよい）。
+    /// **送るのは認証 Cookie だけ**で、<c>.AspNetCore.Cookies</c>（と、長いときの分割 <c>.AspNetCore.CookiesC1</c>…）以外は取り除く。
+    /// 特に <c>Pleasanter_SessionGuid</c> は<b>必ず取り除く</b>（<c>Security.TokenCheck</c> が有効なとき、付けると本文の <c>Token</c> が要り、
+    /// その値は画面の隠し項目からしか得られないので、API が 400 になる）。認証 Cookie が 1 つも残らなければ、<see cref="ArgumentException"/>。</para>
+    /// <para>注意:
+    /// ① 利用者の ApiKey の IP 制限（<c>ApiAllowIpAddressRange</c>）は、<b>キー認証にだけ</b>効き、Cookie 認証には効かない
+    /// （<c>Security.json</c> の <c>AllowIpAddresses</c> とテナントの IP 制限は、どちらにも効く）。
+    /// ② Cookie 認証の API には CSRF のトークンが無い（<c>TokenCheck</c> が無効のとき、守りは Cookie の <c>SameSite=Lax</c> だけ）。
+    /// 利用者のブラウザから受けた要求を、この Cookie で Pleasanter へ中継するアプリは、自分で CSRF 対策（SameSite・Origin の確認・確認用トークンなど）をすること。
+    /// ③ Cookie の期限が切れると 401（<see cref="PleasanterErrorKind.Unauthorized"/>）になる。利用者のいない処理（定期実行など）は、Cookie では呼べない。API キーを使う。
+    /// ④ Cookie も<b>本文と同じく https でのみ送る</b>（<see cref="BaseUrl"/> の検査）。リダイレクトを辿らない <see cref="HttpClient"/>（<see cref="PleasanterHttp"/>）を使うこと。</para>
+    /// <para>Pleasanter 1.5.11.0 の実機で、<c>users</c>・<c>items</c> の取得・作成・更新・削除が通ることを確かめている。
+    /// 本体の実装の癖に依る経路で、公式に保証された仕様ではない（<c>_documents/Cookie認証.md</c>）。</para>
+    /// </remarks>
+    public string? AuthenticationCookie { get; init; }
+
+    /// <summary>
+    /// <see cref="AuthenticationCookie"/> を設定した複製を返す（<see cref="ApiKey"/> は空にする）。
+    /// ほかの設定は引き継ぐ。呼び出しごとに利用者の Cookie を入れる <see cref="IPleasanterOptionsProvider"/> を書くときに使う。
+    /// </summary>
+    /// <param name="authenticationCookie"><c>Cookie</c> ヘッダの中身（<see cref="AuthenticationCookie"/> と同じ）。</param>
+    public PleasanterOptions WithAuthenticationCookie(string authenticationCookie) => new()
+    {
+        BaseUrl = BaseUrl,
+        AllowInsecureHttp = AllowInsecureHttp,
+        ApiKey = string.Empty,
+        AuthenticationCookie = authenticationCookie,
+        ApiVersion = ApiVersion,
+        Timeout = Timeout,
+        ServerVersion = ServerVersion,
+        DetectServerVersion = DetectServerVersion,
+        ServerVersionTimeout = ServerVersionTimeout,
+        ServerVersionRetryInterval = ServerVersionRetryInterval,
+        UnknownServerVersion = UnknownServerVersion,
+    };
 
     /// <summary>API のバージョン。リクエストボディの <c>ApiVersion</c> に載せる。</summary>
     public decimal ApiVersion { get; init; } = DefaultApiVersion;
@@ -110,18 +158,42 @@ public sealed class PleasanterOptions
     /// <summary>接続先の版が分からないときの振る舞い（既定 <see cref="UnknownServerVersionBehavior.Attempt"/>）。</summary>
     public UnknownServerVersionBehavior UnknownServerVersion { get; init; } = UnknownServerVersionBehavior.Attempt;
 
-    /// <summary><see cref="BaseUrl"/> が安全に使える形かを検査する。通信の前に、呼び出しごとに実行される。</summary>
+    /// <summary><see cref="BaseUrl"/> と認証の設定（<see cref="ApiKey"/>・<see cref="AuthenticationCookie"/>）が使える形かを検査する。通信の前に、呼び出しごとに実行される。</summary>
     /// <remarks>
-    /// 例外の文言には、API キーも URL（資格情報を含みうる）も出さない。理由だけを書く。
+    /// 例外の文言には、API キーも Cookie も URL（資格情報を含みうる）も出さない。理由だけを書く。
     /// </remarks>
-    /// <exception cref="ArgumentException"><see cref="BaseUrl"/> が上の条件を満たさない。</exception>
+    /// <exception cref="ArgumentException"><see cref="BaseUrl"/> が上の条件を満たさない。認証が、API キーと Cookie の<b>ちょうど 1 つ</b>ではない。Cookie に認証 Cookie が無い・使えない文字がある。</exception>
     public void Validate()
     {
         if (BaseUrlProblem(BaseUrl, AllowInsecureHttp) is { } problem)
         {
             throw new ArgumentException($"BaseUrl が使えません: {problem}", nameof(BaseUrl));
         }
+
+        var hasKey = !string.IsNullOrWhiteSpace(ApiKey);
+        var hasCookie = !string.IsNullOrWhiteSpace(AuthenticationCookie);
+        if (hasKey && hasCookie)
+        {
+            throw new ArgumentException("ApiKey と AuthenticationCookie は、どちらか 1 つだけを設定してください（両方は使えません）。", nameof(AuthenticationCookie));
+        }
+
+        if (!hasKey && !hasCookie)
+        {
+            throw new ArgumentException("ApiKey か AuthenticationCookie のどちらか 1 つを設定してください（どちらも空です）。", nameof(ApiKey));
+        }
+
+        if (hasCookie && AuthenticationCookieHeader.TryBuild(AuthenticationCookie!, out _) is { } cookieProblem)
+        {
+            throw new ArgumentException($"AuthenticationCookie が使えません: {cookieProblem}", nameof(AuthenticationCookie));
+        }
     }
+
+    /// <summary>Cookie 認証を使うか（<see cref="Validate"/> の後で呼ぶ）。</summary>
+    internal bool UsesCookie => !string.IsNullOrWhiteSpace(AuthenticationCookie);
+
+    /// <summary>送る <c>Cookie</c> ヘッダの値（認証 Cookie だけ。<see cref="Validate"/> の後で呼ぶ）。Cookie 認証でなければ <c>null</c>。</summary>
+    internal string? CookieHeader
+        => UsesCookie && AuthenticationCookieHeader.TryBuild(AuthenticationCookie!, out var header) is null ? header : null;
 
     /// <summary>問題があればその理由（URL を含まない文言）、無ければ <c>null</c>。</summary>
     internal static string? BaseUrlProblem(string? baseUrl, bool allowInsecureHttp = false)

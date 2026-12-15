@@ -50,7 +50,7 @@ services:
 
   pleasanter:
     # 確認した版に固定する。版を変えるときは tests/contract/README.md の表も直す
-    image: implem/pleasanter:${CONTRACT_PLEASANTER_TAG:-1.5.9.1}
+    image: implem/pleasanter:${CONTRACT_PLEASANTER_TAG:-1.5.11.0}
     depends_on:
       codedefiner:
         condition: service_completed_successfully

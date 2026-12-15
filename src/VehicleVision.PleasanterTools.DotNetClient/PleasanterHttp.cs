@@ -8,6 +8,8 @@ namespace VehicleVision.PleasanterTools.DotNetClient;
 /// 307・308 では本文（API キー）を、リダイレクト先のホストへそのまま再送する。
 /// 辿らない設定にしておけば、3xx は応答（<see cref="PleasanterResponse.StatusCode"/> が 3xx、
 /// <see cref="PleasanterResponse.ErrorKind"/> が <see cref="PleasanterErrorKind.Permanent"/>）としてそのまま返り、本文は再送されない。</para>
+/// <para>Cookie 認証（<see cref="PleasanterOptions.AuthenticationCookie"/>）で送る <c>Cookie</c> ヘッダも同じで、リダイレクトを辿らせない。
+/// また <see cref="HttpClientHandler.UseCookies"/> は <c>false</c> にしておく（手で付ける <c>Cookie</c> ヘッダと、自動の Cookie 管理を混ぜない）。</para>
 /// <para>**<see cref="PleasanterApiClient"/> は、渡された <see cref="HttpClient"/> の設定を変えられない。** リダイレクトを辿るかは、
 /// <see cref="HttpClient"/> を作る側で決める。このクラスの <see cref="CreateHandler"/> の戻り値を使うか、
 /// 同じ設定（<see cref="HttpClientHandler.AllowAutoRedirect"/> を <c>false</c>）にすること。</para>

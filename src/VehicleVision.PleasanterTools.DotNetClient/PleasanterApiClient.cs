@@ -14,6 +14,8 @@ namespace VehicleVision.PleasanterTools.DotNetClient;
 /// 生成の規則と、版で使える機能の判定は <c>_documents/クライアントの生成と版の判定.md</c> にある。</para>
 /// <para>**API キーはリクエストボディに載せる。ヘッダ方式は無い**
 /// （Pleasanter 本体の <c>Libraries/Requests/Context.cs</c>）。例外は <c>Binaries/upload</c> で、<c>Authorization: Bearer</c> で送る。</para>
+/// <para>**認証は API キーのほかに、利用者の認証 Cookie でもできる**（<see cref="PleasanterOptions.AuthenticationCookie"/>。
+/// 本文に <c>ApiKey</c> を載せず、<c>Cookie</c> ヘッダを付ける。<c>Binaries/upload</c> の <c>Authorization: Bearer</c> も付けない）。</para>
 /// <para>**このクラスは再試行しない。** 失敗の扱いは呼び出し側が決める。</para>
 /// <para>**実機の Pleasanter では確かめていない。** 単体テストは通信のフェイクだけで行っている。</para>
 /// </remarks>
@@ -62,7 +64,7 @@ public sealed partial class PleasanterApiClient
     {
     }
 
-    /// <summary>接続先へ到達し、API キーが拒否されないことを確かめる。</summary>
+    /// <summary>接続先へ到達し、認証（API キーか認証 Cookie）が拒否されないことを確かめる。</summary>
     /// <param name="cancellationToken">取り消し。</param>
     public async Task<bool> CheckConnectionAsync(CancellationToken cancellationToken = default)
     {
@@ -92,7 +94,7 @@ public sealed partial class PleasanterApiClient
     }
 
     /// <summary>
-    /// 型付けしていない呼び出し。<paramref name="body"/> に <c>ApiKey</c>・<c>ApiVersion</c> を入れて POST する。
+    /// 型付けしていない呼び出し。<paramref name="body"/> に <c>ApiKey</c>（Cookie 認証のときは入れない）・<c>ApiVersion</c> を入れて POST する。
     /// 生成の対象外の口や、モデルに無い項目を送るときに使う。版の判定はしない。
     /// </summary>
     /// <param name="path">ベース URL からの相対パス（例: <c>api/items/1/get</c>）。</param>
@@ -103,8 +105,7 @@ public sealed partial class PleasanterApiClient
         ArgumentException.ThrowIfNullOrEmpty(path);
         var options = await GetOptionsAsync(cancellationToken).ConfigureAwait(false);
         var payload = body?.DeepClone().AsObject() ?? [];
-        payload["ApiKey"] = options.ApiKey;
-        payload["ApiVersion"] = options.ApiVersion;
+        ApplyCredentials(payload, options);
         var (response, raw) = await SendAsync(options, path, null, () => JsonContent(payload), bearer: false, cancellationToken).ConfigureAwait(false);
         return ToResponse(response, raw);
     }
@@ -271,6 +272,22 @@ public sealed partial class PleasanterApiClient
         _ => value.ToString() ?? string.Empty,
     };
 
+    /// <summary>本文へ <c>ApiVersion</c> と、API キー認証のときだけ <c>ApiKey</c> を入れる（Cookie 認証では <c>ApiKey</c> を載せない）。</summary>
+    private static void ApplyCredentials(JsonObject payload, PleasanterOptions options)
+    {
+        if (options.UsesCookie)
+        {
+            // 本文に ApiKey が残っていると、Cookie ではなく ApiKey の利用者が優先される（呼び出し側が渡した本文からも取り除く）
+            payload.Remove("ApiKey");
+        }
+        else
+        {
+            payload["ApiKey"] = options.ApiKey;
+        }
+
+        payload["ApiVersion"] = options.ApiVersion;
+    }
+
     private static StringContent JsonContent(JsonObject payload)
         => new(payload.ToJsonString(), Encoding.UTF8, "application/json");
 
@@ -302,8 +319,7 @@ public sealed partial class PleasanterApiClient
             }
         }
 
-        payload["ApiKey"] = options.ApiKey;
-        payload["ApiVersion"] = options.ApiVersion;
+        ApplyCredentials(payload, options);
         return payload;
     }
 
@@ -453,11 +469,8 @@ public sealed partial class PleasanterApiClient
     /// </summary>
     private async Task<(bool Conclusive, Version? Version)> QueryServerVersionAsync(PleasanterOptions options, CancellationToken cancellationToken)
     {
-        var payload = new JsonObject
-        {
-            ["ApiKey"] = options.ApiKey,
-            ["ApiVersion"] = options.ApiVersion,
-        };
+        var payload = new JsonObject();
+        ApplyCredentials(payload, options);
         var timeout = options.ServerVersionTimeout < options.Timeout ? options.ServerVersionTimeout : options.Timeout;
         var (response, raw) = await SendAsync(options, VersionPath, null, () => JsonContent(payload), bearer: false, cancellationToken, timeout: timeout).ConfigureAwait(false);
         if (response is null)
@@ -520,7 +533,12 @@ public sealed partial class PleasanterApiClient
         }
 
         using var request = new HttpRequestMessage(HttpMethod.Post, url.ToString()) { Content = content() };
-        if (bearer)
+        if (options.CookieHeader is { } cookie)
+        {
+            // Cookie 認証: ApiKey は本文にも Authorization にも載せない。送る Cookie は認証 Cookie だけ
+            request.Headers.TryAddWithoutValidation("Cookie", cookie);
+        }
+        else if (bearer)
         {
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", options.ApiKey);
         }

@@ -1113,6 +1113,27 @@
       "endpoints": 83,
       "types": 136,
       "members": 2335
+    },
+    {
+      "label": "Pleasanter_1.5.9.1",
+      "commit": "1c693a1ee379a87e588232e43216400431376653",
+      "endpoints": 83,
+      "types": 136,
+      "members": 2335
+    },
+    {
+      "label": "Pleasanter_1.5.10.0",
+      "commit": "c6d8974df84ab5ba6029aaf394f9613b3a4211cb",
+      "endpoints": 83,
+      "types": 136,
+      "members": 2336
+    },
+    {
+      "label": "Pleasanter_1.5.11.0",
+      "commit": "d54be4e20a404a2fea9a839b7649df2ff1c0f8c0",
+      "endpoints": 83,
+      "types": 137,
+      "members": 2345
     }
   ],
   "items": [
@@ -1865,6 +1886,12 @@
             "attributes",
             "rateLimiting"
           ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
+          ]
         }
       ],
       "revisions": [
@@ -1997,6 +2024,74 @@
               "returnType": "ContentResult"
             }
           }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/BackgroundTasks/RebuildSearchIndexes",
+            "routing": "attribute",
+            "controller": "BackgroundTasksController",
+            "action": "RebuildSearchIndexes",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "long",
+                "source": "notInTemplate",
+                "default": {
+                  "value": 0
+                }
+              }
+            ],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": [
+                "EnableRateLimiting(\"ApiHeavy\")"
+              ]
+            },
+            "rateLimiting": "ApiHeavy",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [
+                {
+                  "name": "NoLog",
+                  "accessor": "Bool"
+                }
+              ],
+              "forms": [],
+              "files": false
+            },
+            "gates": [
+              "Parameters.BackgroundTask.Enabled"
+            ],
+            "requestTypes": [],
+            "response": {
+              "apiResults": [
+                "Error",
+                "Forbidden",
+                "Success",
+                "Unauthorized"
+              ],
+              "getMembers": [],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
         }
       ]
     },
@@ -2010,6 +2105,12 @@
           "facets": [
             "attributes",
             "rateLimiting"
+          ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
           ]
         }
       ],
@@ -2134,6 +2235,74 @@
             "requestTypes": [],
             "response": {
               "apiResults": [
+                "Forbidden",
+                "Success",
+                "Unauthorized"
+              ],
+              "getMembers": [],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/BackgroundTasks/{id}/RebuildSearchIndexes",
+            "routing": "attribute",
+            "controller": "BackgroundTasksController",
+            "action": "RebuildSearchIndexes",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "long",
+                "source": "route",
+                "default": {
+                  "value": 0
+                }
+              }
+            ],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": [
+                "EnableRateLimiting(\"ApiHeavy\")"
+              ]
+            },
+            "rateLimiting": "ApiHeavy",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [
+                {
+                  "name": "NoLog",
+                  "accessor": "Bool"
+                }
+              ],
+              "forms": [],
+              "files": false
+            },
+            "gates": [
+              "Parameters.BackgroundTask.Enabled"
+            ],
+            "requestTypes": [],
+            "response": {
+              "apiResults": [
+                "Error",
                 "Forbidden",
                 "Success",
                 "Unauthorized"
@@ -2739,6 +2908,12 @@
             "attributes",
             "rateLimiting"
           ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
+          ]
         }
       ],
       "revisions": [
@@ -2839,6 +3014,59 @@
               "getMembers": [],
               "modelTypes": [],
               "returnType": "FileStreamResult"
+            }
+          }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/Binaries/{guid}/getstream",
+            "routing": "attribute",
+            "controller": "BinariesController",
+            "action": "GetStream",
+            "parameters": [
+              {
+                "name": "guid",
+                "type": "string",
+                "source": "route"
+              }
+            ],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": []
+            },
+            "rateLimiting": "Api",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [],
+              "forms": [],
+              "files": false
+            },
+            "gates": [],
+            "requestTypes": [],
+            "response": {
+              "apiResults": [
+                "Error"
+              ],
+              "getMembers": [],
+              "modelTypes": [],
+              "returnType": "IActionResult"
             }
           }
         }
@@ -4461,6 +4689,12 @@
             "attributes",
             "rateLimiting"
           ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
+          ]
         }
       ],
       "revisions": [
@@ -4557,6 +4791,60 @@
             "response": {
               "apiResults": [
                 "BadRequest",
+                "Get",
+                "Unauthorized"
+              ],
+              "getMembers": [
+                "Data"
+              ],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/Extended/Sql",
+            "routing": "attribute",
+            "controller": "ExtendedController",
+            "action": "Sql",
+            "parameters": [],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": []
+            },
+            "rateLimiting": "Api",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [],
+              "forms": [],
+              "files": false
+            },
+            "gates": [],
+            "requestTypes": [
+              "Implem.Pleasanter.Libraries.Requests.ExtendedApi"
+            ],
+            "response": {
+              "apiResults": [
+                "BadRequest",
+                "Error",
                 "Get",
                 "Unauthorized"
               ],
@@ -6816,6 +7104,12 @@
             "attributes",
             "rateLimiting"
           ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
+          ]
         }
       ],
       "revisions": [
@@ -6924,6 +7218,67 @@
             ],
             "response": {
               "apiResults": [
+                "Get",
+                "Unauthorized"
+              ],
+              "getMembers": [
+                "Data"
+              ],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/Items/{id}/CopySitePackage",
+            "routing": "attribute",
+            "controller": "ItemsController",
+            "action": "CopySitePackage",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "long",
+                "source": "route"
+              }
+            ],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": [
+                "EnableRateLimiting(\"ApiHeavy\")"
+              ]
+            },
+            "rateLimiting": "ApiHeavy",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [],
+              "forms": [],
+              "files": false
+            },
+            "gates": [],
+            "requestTypes": [
+              "Implem.Pleasanter.Models.Sites.SitePackageApiModel"
+            ],
+            "response": {
+              "apiResults": [
+                "Error",
                 "Get",
                 "Unauthorized"
               ],
@@ -8037,6 +8392,12 @@
             "attributes",
             "rateLimiting"
           ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
+          ]
         }
       ],
       "revisions": [
@@ -8143,6 +8504,64 @@
             "response": {
               "apiResults": [
                 "BadRequest",
+                "Get",
+                "Unauthorized"
+              ],
+              "getMembers": [],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/Items/{id}/GetClosestSiteId",
+            "routing": "attribute",
+            "controller": "ItemsController",
+            "action": "GetClosestSiteId",
+            "parameters": [
+              {
+                "name": "id",
+                "type": "long",
+                "source": "route"
+              }
+            ],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": []
+            },
+            "rateLimiting": "Api",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [],
+              "forms": [],
+              "files": false
+            },
+            "gates": [],
+            "requestTypes": [
+              "Implem.Pleasanter.Models.SiteApiModel"
+            ],
+            "response": {
+              "apiResults": [
+                "BadRequest",
+                "Error",
                 "Get",
                 "Unauthorized"
               ],
@@ -9653,6 +10072,12 @@
             "attributes",
             "rateLimiting"
           ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
+          ]
         }
       ],
       "revisions": [
@@ -9747,6 +10172,58 @@
             "response": {
               "apiResults": [
                 "BadRequest",
+                "Get",
+                "Unauthorized"
+              ],
+              "getMembers": [],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/Sessions/Delete",
+            "routing": "attribute",
+            "controller": "SessionsController",
+            "action": "Delete",
+            "parameters": [],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": []
+            },
+            "rateLimiting": "Api",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [],
+              "forms": [],
+              "files": false
+            },
+            "gates": [],
+            "requestTypes": [
+              "Implem.Pleasanter.Libraries.Requests.SessionApi"
+            ],
+            "response": {
+              "apiResults": [
+                "BadRequest",
+                "Error",
                 "Get",
                 "Unauthorized"
               ],
@@ -9769,6 +10246,12 @@
             "attributes",
             "rateLimiting"
           ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
+          ]
         }
       ],
       "revisions": [
@@ -9871,6 +10354,58 @@
               "returnType": "ContentResult"
             }
           }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/Sessions/Get",
+            "routing": "attribute",
+            "controller": "SessionsController",
+            "action": "Get",
+            "parameters": [],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": []
+            },
+            "rateLimiting": "Api",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [],
+              "forms": [],
+              "files": false
+            },
+            "gates": [],
+            "requestTypes": [
+              "Implem.Pleasanter.Libraries.Requests.SessionApi"
+            ],
+            "response": {
+              "apiResults": [
+                "BadRequest",
+                "Error",
+                "Get",
+                "Unauthorized"
+              ],
+              "getMembers": [],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
         }
       ]
     },
@@ -9884,6 +10419,12 @@
           "facets": [
             "attributes",
             "rateLimiting"
+          ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
           ]
         }
       ],
@@ -9979,6 +10520,58 @@
             "response": {
               "apiResults": [
                 "BadRequest",
+                "Get",
+                "Unauthorized"
+              ],
+              "getMembers": [],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/Sessions/Set",
+            "routing": "attribute",
+            "controller": "SessionsController",
+            "action": "Set",
+            "parameters": [],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": []
+            },
+            "rateLimiting": "Api",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [],
+              "forms": [],
+              "files": false
+            },
+            "gates": [],
+            "requestTypes": [
+              "Implem.Pleasanter.Libraries.Requests.SessionApi"
+            ],
+            "response": {
+              "apiResults": [
+                "BadRequest",
+                "Error",
                 "Get",
                 "Unauthorized"
               ],
@@ -11232,6 +11825,12 @@
             "attributes",
             "rateLimiting"
           ]
+        },
+        {
+          "tag": "Pleasanter_1.5.10.0",
+          "facets": [
+            "response"
+          ]
         }
       ],
       "revisions": [
@@ -11374,6 +11973,57 @@
             ],
             "response": {
               "apiResults": [
+                "Get",
+                "Unauthorized"
+              ],
+              "getMembers": [],
+              "modelTypes": [],
+              "returnType": "ContentResult"
+            }
+          }
+        },
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "area": "api",
+            "httpMethod": "POST",
+            "path": "api/Utility/GetLicenseInfo",
+            "routing": "attribute",
+            "controller": "UtilityController",
+            "action": "GetLicenseInfo",
+            "parameters": [],
+            "attributes": {
+              "class": [
+                "AllowAnonymous",
+                "ApiController",
+                "CheckApiContextAttributes",
+                "EnableRateLimiting(\"Api\")"
+              ],
+              "method": []
+            },
+            "rateLimiting": "Api",
+            "auth": {
+              "allowAnonymous": true,
+              "authorize": false,
+              "checksAuthenticated": true,
+              "checksPrivilege": false
+            },
+            "input": {
+              "body": [
+                "Request.Body"
+              ],
+              "headers": [],
+              "queryStrings": [],
+              "forms": [],
+              "files": false
+            },
+            "gates": [],
+            "requestTypes": [
+              "Implem.Pleasanter.Libraries.License.LicenseUtilities.LicenseInfoApi"
+            ],
+            "response": {
+              "apiResults": [
+                "Error",
                 "Get",
                 "Unauthorized"
               ],
@@ -14956,6 +15606,45 @@
       "revisions": [
         {
           "since": "Pleasanter_1.3.4.0",
+          "value": {
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "key": "enum:Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes#Alternative",
+      "category": "enum",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
+          "value": {
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "key": "enum:Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes#Disabled",
+      "category": "enum",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
+          "value": {
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "key": "enum:Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes#Production",
+      "category": "enum",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
           "value": {
             "value": 0
           }
@@ -18681,6 +19370,26 @@
       ]
     },
     {
+      "key": "member:Implem.Pleasanter.Libraries.Settings.Column#FilteredChoiceKeys",
+      "category": "member",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
+          "value": {
+            "kind": "field",
+            "type": "HashSet<string>",
+            "typeRefs": [],
+            "nullable": true,
+            "readOnly": false,
+            "attributes": [
+              "NonSerialized"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "key": "member:Implem.Pleasanter.Libraries.Settings.Column#FloatClear",
       "category": "member",
       "since": "Pleasanter_1.3.4.0",
@@ -19469,6 +20178,26 @@
             "nullable": true,
             "readOnly": false,
             "attributes": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "member:Implem.Pleasanter.Libraries.Settings.Column#NotAllowedByContract",
+      "category": "member",
+      "since": "Pleasanter_1.5.10.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.10.0",
+          "value": {
+            "kind": "field",
+            "type": "bool",
+            "typeRefs": [],
+            "nullable": false,
+            "readOnly": false,
+            "attributes": [
+              "NonSerialized"
+            ]
           }
         }
       ]
@@ -28427,6 +29156,100 @@
             "attributes": [
               "NonSerialized"
             ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "member:Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationAlternativeAddress",
+      "category": "member",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
+          "value": {
+            "kind": "field",
+            "type": "string",
+            "typeRefs": [],
+            "nullable": true,
+            "readOnly": false,
+            "attributes": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "member:Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationAlternativePrefix",
+      "category": "member",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
+          "value": {
+            "kind": "field",
+            "type": "string",
+            "typeRefs": [],
+            "nullable": true,
+            "readOnly": false,
+            "attributes": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "member:Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationAlternativeToken",
+      "category": "member",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
+          "value": {
+            "kind": "field",
+            "type": "string",
+            "typeRefs": [],
+            "nullable": true,
+            "readOnly": false,
+            "attributes": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "member:Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationAlternativeType",
+      "category": "member",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
+          "value": {
+            "kind": "field",
+            "type": "Notification.Types?",
+            "typeRefs": [
+              "Implem.Pleasanter.Libraries.Settings.Notification.Types"
+            ],
+            "nullable": true,
+            "readOnly": false,
+            "attributes": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "member:Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationMode",
+      "category": "member",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
+          "value": {
+            "kind": "field",
+            "type": "ProcessNotificationModes?",
+            "typeRefs": [
+              "Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes"
+            ],
+            "nullable": true,
+            "readOnly": false,
+            "attributes": []
           }
         }
       ]
@@ -56961,6 +57784,23 @@
       "revisions": [
         {
           "since": "Pleasanter_1.3.4.0",
+          "value": {
+            "kind": "enum",
+            "bases": [
+              "int"
+            ],
+            "attributes": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "type:Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes",
+      "category": "type",
+      "since": "Pleasanter_1.5.11.0",
+      "revisions": [
+        {
+          "since": "Pleasanter_1.5.11.0",
           "value": {
             "kind": "enum",
             "bases": [

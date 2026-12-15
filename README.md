@@ -2,8 +2,8 @@
 
 Pleasanter の標準 Web API を呼ぶ、**.NET 向けのクライアントライブラリ**です（NuGet パッケージ `VehicleVision.PleasanterTools.DotNetClient`）。
 
-> **開発中です。** API ごとのメソッドとモデルは、Pleasanter 1.3.0.0〜1.5.9.0 のソースから抽出した API 面の表をもとに生成しています。
-> **実機の Pleasanter で確かめたのは、最新版（1.5.9.1、2026-11-02）の主要な口だけです**（[契約テスト](_documents/契約テスト.md)）。それ以外の版・口は未確認で、通常の単体テストは通信のフェイクだけです。範囲と方針は [アーキテクチャ方針](_documents/アーキテクチャ方針.md) にあります。
+> **開発中です。** API ごとのメソッドとモデルは、Pleasanter 1.3.0.0〜1.5.11.0 のソースから抽出した API 面の表をもとに生成しています。
+> **実機の Pleasanter で確かめたのは、最新版（1.5.11.0、2026-12-14）の主要な口だけです**（[契約テスト](_documents/契約テスト.md)）。それ以外の版・口は未確認で、通常の単体テストは通信のフェイクだけです。範囲と方針は [アーキテクチャ方針](_documents/アーキテクチャ方針.md) にあります。
 
 ## 使い方
 
@@ -26,7 +26,7 @@ var list = await client.Items.GetAsync(siteId, new Api { View = new View { Colum
 var records = await client.DeserializeAsync<List<IssueApiModel>>(list.Value?.Response?.Data);
 ```
 
-API キーは、環境変数や Git 管理外の設定から読んでください。コードや設定ファイルへ書かないでください。
+API キーは、環境変数や Git 管理外の設定から読んでください（API キーを使わず Cookie で認証する場合は、下の「Cookie」の項目）。コードや設定ファイルへ書かないでください。
 
 - **環境変数から作る**: `PleasanterOptions.FromEnvironment()` は、`VVPT_PLEASANTER_BASE_URL`・`VVPT_PLEASANTER_API_KEY`（必須）、`VVPT_PLEASANTER_SERVER_VERSION`・`VVPT_PLEASANTER_ALLOW_INSECURE_HTTP`（任意。後者は `true`、大文字小文字を問わない、だけが真）を読みます。空の変数は未設定として扱います
   - **旧名（`PLEASANTER_BASE_URL`・`PLEASANTER_API_KEY`・`PLEASANTER_SERVER_VERSION`・`PLEASANTER_ALLOW_INSECURE_HTTP`）は読みません（設定されていても無視します）。** 旧名だけの環境は、新名が未設定として `InvalidOperationException` で失敗します。新名へ書き換えてください
@@ -41,11 +41,12 @@ API キーは、環境変数や Git 管理外の設定から読んでくださ�
   - `https` であること。`http` はループバック（`localhost`・`127.0.0.1`・`[::1]`）だけ使えます
   - 資格情報（`user:pass@`）・クエリ（`?`）・フラグメント（`#`）を含まないこと（パス `https://example.com/pleasanter` は使えます）
   - **検証用の環境（コンテナ間の通信など）だけ**、`PleasanterOptions.AllowInsecureHttp = true`（環境変数 `VVPT_PLEASANTER_ALLOW_INSECURE_HTTP=true`）で、ループバック以外の `http` も使えます。既定は無効です。**有効にすると API キーが平文で流れるので、本番では有効にしません。** 資格情報・クエリ・フラグメント・`http`／`https` 以外のスキームは、有効にしても拒否します
+- **API キーの代わりに、ログイン済みの利用者の Cookie でも認証できます**（`PleasanterOptions.AuthenticationCookie`。`ApiKey` とはどちらか 1 つ）。本文に `ApiKey` を載せず、認証 Cookie（`.AspNetCore.Cookies`）だけを `Cookie` ヘッダで送ります。`Pleasanter_SessionGuid` などほかの Cookie は取り除きます。利用者ごとに違うので、呼び出しごとに設定を返す `IPleasanterOptionsProvider` で渡します（`options.WithAuthenticationCookie(cookie)`）。**利用者の API キーの IP 制限は効かず、CSRF 対策は呼び出し側の責任です。** 使い方と注意は [Cookie 認証](_documents/Cookie認証.md)（Pleasanter 1.5.11.0 の実機で確認）
 - 生成の対象外の口や、モデルに無い項目は `client.PostJsonAsync(path, body)` で呼べます
 
 ## HttpClient の作り方（リダイレクトを辿らない）
 
-API キーはリクエストの本文に載ります。**既定の `HttpClient` は 3xx を自動で辿り、307・308 では本文（API キー）をリダイレクト先のホストへそのまま再送します。**
+API キー（Cookie 認証なら `Cookie` ヘッダ）はリクエストに載ります。**既定の `HttpClient` は 3xx を自動で辿り、307・308 では本文（API キー）をリダイレクト先のホストへそのまま再送します（Cookie 認証の `Cookie` ヘッダも、リダイレクトを辿らせないことで守ります）。**
 クライアントは渡された `HttpClient` の設定を変えられないので、`PleasanterHttp` で作った辿らない `HttpClient`（`AllowAutoRedirect = false`、Cookie 無し）を使ってください。
 
 ```csharp

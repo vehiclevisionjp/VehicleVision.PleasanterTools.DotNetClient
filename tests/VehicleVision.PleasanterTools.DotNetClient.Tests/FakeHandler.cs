@@ -44,6 +44,7 @@ internal sealed class FakeHandler : HttpMessageHandler
             Method = request.Method.Method,
             Uri = request.RequestUri!.ToString(),
             Authorization = request.Headers.Authorization?.ToString(),
+            Cookie = request.Headers.TryGetValues("Cookie", out var cookies) ? string.Join(" | ", cookies) : null,
             ContentType = request.Content?.Headers.ContentType?.MediaType,
         };
         if (request.Content is MultipartFormDataContent multipart)
@@ -78,6 +79,8 @@ internal sealed class RecordedRequest
     public string? Authorization { get; init; }
 
     public string? ContentType { get; init; }
+
+    public string? Cookie { get; init; }
 
     public string? Body { get; set; }
 

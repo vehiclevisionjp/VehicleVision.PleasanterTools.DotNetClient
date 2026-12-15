@@ -4,7 +4,7 @@
 
 手順・読み方・限界は [API 面の抽出](../_documents/API面の抽出.md) にある。機械可読の版は `history.json`、最新の版の全体は `latest.json`。
 
-- 対象: 159 版（`Pleasanter_1.3.0.0` 〜 `Pleasanter_1.5.9.0`）
+- 対象: 162 版（`Pleasanter_1.3.0.0` 〜 `Pleasanter_1.5.11.0`）
 - **Since** が `1.3.0.0` のものは「その版以前から在る」の意味。**Until** は「その版から無い」の意味
 - Pleasanter のソースからの機械抽出であり、**実機の Pleasanter では確かめていない**
 
@@ -171,6 +171,9 @@
 | `1.5.8.0` | 82 | 136 | 2335 |
 | `1.5.8.1` | 82 | 136 | 2335 |
 | `1.5.9.0` | 83 | 136 | 2335 |
+| `1.5.9.1` | 83 | 136 | 2335 |
+| `1.5.10.0` | 83 | 136 | 2336 |
+| `1.5.11.0` | 83 | 137 | 2345 |
 
 ## エンドポイント
 
@@ -191,11 +194,11 @@
 | `GET scim/v2/users/{id}` | scim | `1.5.8.0` | | |
 | `PATCH scim/v2/groups/{id}` | scim | `1.5.8.0` | | |
 | `PATCH scim/v2/users/{id}` | scim | `1.5.8.0` | | |
-| `POST api/backgroundtasks/rebuildsearchindexes` | api | `1.3.32.0` | | `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/backgroundtasks/{id}/rebuildsearchindexes` | api | `1.3.32.0` | | `1.5.6.0`（attributes, rateLimiting） |
+| `POST api/backgroundtasks/rebuildsearchindexes` | api | `1.3.32.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
+| `POST api/backgroundtasks/{id}/rebuildsearchindexes` | api | `1.3.32.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
 | `POST api/binaries/upload` | api | `1.3.0.0` | | `1.3.4.0`（requestTypes）; `1.3.6.0`（input）; `1.3.39.0`（requestTypes, response）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/binaries/{guid}/get` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/binaries/{guid}/getstream` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
+| `POST api/binaries/{guid}/getstream` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
 | `POST api/binaries/{guid}/upload` | api | `1.3.0.0` | | `1.3.4.0`（requestTypes）; `1.3.6.0`（input）; `1.3.39.0`（requestTypes, response）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/demo/register` | api | `1.3.30.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.7.0`（gates） |
 | `POST api/depts/create` | api | `1.3.25.0` | | `1.3.39.0`（requestTypes）; `1.5.6.0`（attributes, rateLimiting） |
@@ -204,7 +207,7 @@
 | `POST api/depts/{id}/delete` | api | `1.3.25.0` | | `1.3.39.0`（requestTypes）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/depts/{id}/get` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/depts/{id}/update` | api | `1.3.25.0` | | `1.3.39.0`（requestTypes）; `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/extended/sql` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
+| `POST api/extended/sql` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
 | `POST api/extensions/create` | api | `1.4.13.0` | | `1.4.16.0`（auth, response）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/extensions/get` | api | `1.4.13.0` | | `1.4.16.0`（auth, response）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/extensions/{id}/delete` | api | `1.4.13.0` | | `1.4.16.0`（auth, response）; `1.5.6.0`（attributes, rateLimiting） |
@@ -218,14 +221,14 @@
 | `POST api/groups/{id}/update` | api | `1.3.0.0` | | `1.3.39.0`（requestTypes）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/bulkdelete` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/bulkupsert` | api | `1.4.6.0` | | `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/items/{id}/copysitepackage` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
+| `POST api/items/{id}/copysitepackage` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
 | `POST api/items/{id}/create` | api | `1.3.0.0` | | `1.3.39.0`（requestTypes, response）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/createsite` | api | `1.3.4.0` | | `1.3.39.0`（requestTypes, response）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/delete` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/deletesite` | api | `1.3.4.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/export` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/get` | api | `1.3.0.0` | | `1.3.4.0`（response）; `1.3.38.0`（response）; `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/items/{id}/getclosestsiteid` | api | `1.4.5.0` | | `1.5.6.0`（attributes, rateLimiting） |
+| `POST api/items/{id}/getclosestsiteid` | api | `1.4.5.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
 | `POST api/items/{id}/getsite` | api | `1.3.4.0` | | `1.3.38.0`（response）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/import` | api | `1.3.47.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/movesite` | api | `1.5.9.0` | | |
@@ -234,9 +237,9 @@
 | `POST api/items/{id}/updatesite` | api | `1.3.4.0` | | `1.3.39.0`（requestTypes, response）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/updatesitesettings` | api | `1.3.50.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/items/{id}/upsert` | api | `1.3.10.0` | | `1.3.14.0`（requestTypes）; `1.3.39.0`（response）; `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/sessions/delete` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/sessions/get` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/sessions/set` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
+| `POST api/sessions/delete` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
+| `POST api/sessions/get` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
+| `POST api/sessions/set` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
 | `POST api/tenants/create` | api | `1.5.7.0` | | |
 | `POST api/tenants/get` | api | `1.5.7.0` | | |
 | `POST api/tenants/{id}/delete` | api | `1.5.7.0` | | |
@@ -248,7 +251,7 @@
 | `POST api/users/{id}/delete` | api | `1.3.0.0` | | `1.3.39.0`（requestTypes）; `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/users/{id}/get` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST api/users/{id}/update` | api | `1.3.0.0` | | `1.3.39.0`（requestTypes）; `1.5.6.0`（attributes, rateLimiting） |
-| `POST api/utility/getlicenseinfo` | api | `1.4.13.0` | | `1.4.21.0`（gates, requestTypes）; `1.5.6.0`（attributes, rateLimiting） |
+| `POST api/utility/getlicenseinfo` | api | `1.4.13.0` | | `1.4.21.0`（gates, requestTypes）; `1.5.6.0`（attributes, rateLimiting）; `1.5.10.0`（response） |
 | `POST api/{reference}/{id}/{controller}/send` | api | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST legacy:Api_Depts/Get` | legacy | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
 | `POST legacy:Api_Groups/Get` | legacy | `1.3.0.0` | | `1.5.6.0`（attributes, rateLimiting） |
@@ -264,7 +267,7 @@
 
 ## 途中の版で増減・変化した項目
 
-全版（`1.3.0.0` 〜 `1.5.9.0`）で在り、中身も変わらない項目は省き、件数だけを末尾に書く。
+全版（`1.3.0.0` 〜 `1.5.11.0`）で在り、中身も変わらない項目は省き、件数だけを末尾に書く。
 
 ### 型
 
@@ -329,6 +332,7 @@
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.CalendarTypes` | `1.3.46.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.GridEditorTypes` | `1.3.4.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes` | `1.5.11.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.RoundingTypes` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.SaveViewTypes` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.SearchTypes` | `1.3.4.0` | | |
@@ -505,6 +509,7 @@
 | `Implem.Pleasanter.Libraries.Settings.Column#FieldCss` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#FilterColumn` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#FilterVisible` | `1.3.4.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.Column#FilteredChoiceKeys` | `1.5.11.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#FloatClear` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#Format` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#FullTextType` | `1.3.4.0` | | |
@@ -547,6 +552,7 @@
 | `Implem.Pleasanter.Libraries.Settings.Column#No` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#NoDuplication` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#NoWrap` | `1.3.4.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.Column#NotAllowedByContract` | `1.5.10.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#NotDeleteExistHistory` | `1.3.37.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#NotEditorSettings` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.Column#NotInsertBlankChoice` | `1.3.4.0` | | |
@@ -981,6 +987,11 @@
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings#PermissionForUpdating` | `1.3.17.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings#PermissionType` | `1.3.4.0` | `1.5.6.0` | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings#PermissionTypeCache` | `1.3.4.0` | `1.5.6.0` | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationAlternativeAddress` | `1.5.11.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationAlternativePrefix` | `1.5.11.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationAlternativeToken` | `1.5.11.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationAlternativeType` | `1.5.11.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessNotificationMode` | `1.5.11.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings#ProcessOutputFormulaLogs` | `1.4.10.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings#Processes` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings#Publish` | `1.3.4.0` | | |
@@ -1588,6 +1599,9 @@
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.GridEditorTypes#Dialog` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.GridEditorTypes#Grid` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.GridEditorTypes#None` | `1.3.4.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes#Alternative` | `1.5.11.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes#Disabled` | `1.5.11.0` | | |
+| `Implem.Pleasanter.Libraries.Settings.SiteSettings.ProcessNotificationModes#Production` | `1.5.11.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.RoundingTypes#AwayFromZero` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.RoundingTypes#Ceiling` | `1.3.4.0` | | |
 | `Implem.Pleasanter.Libraries.Settings.SiteSettings.RoundingTypes#Floor` | `1.3.4.0` | | |
