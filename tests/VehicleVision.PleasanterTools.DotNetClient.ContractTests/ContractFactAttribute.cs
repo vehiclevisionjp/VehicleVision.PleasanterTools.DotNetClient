@@ -18,3 +18,23 @@ public sealed class ContractFactAttribute : FactAttribute
         }
     }
 }
+
+/// <summary>
+/// ログインして Cookie で呼ぶ契約テスト。<see cref="ContractFactAttribute"/> の条件に加え、
+/// <c>PLEASANTER_LOGIN_PASSWORD</c> が渡されたときだけ動く（<c>run.sh</c> の既定の経路では渡される。<c>CONTRACT_SKIP_DOCKER=1</c> では渡さなければ読み飛ばす）。
+/// </summary>
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class CookieContractFactAttribute : FactAttribute
+{
+    public CookieContractFactAttribute()
+    {
+        if (!ContractEnvironment.Enabled)
+        {
+            Skip = $"実機の契約テストは {ContractFactAttribute.OptInVariable}=1 のときだけ動く（bash tests/contract/run.sh）";
+        }
+        else if (!ContractEnvironment.CookieEnabled)
+        {
+            Skip = $"Cookie 認証の試験は {ContractEnvironment.LoginPasswordVariable} が渡されたときだけ動く";
+        }
+    }
+}
