@@ -41,6 +41,7 @@ public sealed class ContractFixture : IDisposable
         {
             BaseUrl = options.BaseUrl,
             AuthenticationCookie = cookie,
+            ServerVersion = options.ServerVersion,
             AllowInsecureHttp = options.AllowInsecureHttp,
         });
     }
@@ -70,13 +71,13 @@ public sealed class ContractFixture : IDisposable
     public static string Unique() => Guid.NewGuid().ToString("N")[..8];
 
     /// <summary>表（Results）のサイトを、最上位に作る。</summary>
-    public async Task<long> CreateResultsSiteAsync(string title)
+    public async Task<long> CreateResultsSiteAsync(string title, SiteSettings? siteSettings = null)
     {
         var response = await Client.Items.CreateSiteAsync(0, new SiteApiModel
         {
             Title = title,
             ReferenceType = "Results",
-            SiteSettings = new SiteSettings { ReferenceType = "Results", Version = 1.017m },
+            SiteSettings = siteSettings ?? new SiteSettings { ReferenceType = "Results", Version = 1.017m },
         });
         Assert.True(response.IsSuccess, $"サイトの作成に失敗: {response.StatusCode} {response.Message}");
         return response.Id!.Value;

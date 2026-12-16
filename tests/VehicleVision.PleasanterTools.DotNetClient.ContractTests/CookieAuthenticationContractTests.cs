@@ -27,7 +27,21 @@ public sealed class CookieAuthenticationContractTests(ContractFixture fixture)
     [CookieContractFact]
     public async Task Cookie_だけで版を問い合わせられる()
     {
+        // 版を自動で取れない版（1.4.21.0 より前）では、口が無い（1.4.13.0 より前）か、Version が無い（Issue #69）
+        if (!ContractEnvironment.AtLeast("1.4.13.0"))
+        {
+            await ContractEnvironment.AssertNotSupportedAsync(() => Client.Utility.GetLicenseInfoAsync(), "1.4.13.0");
+            return;
+        }
+
         var response = await Client.Utility.GetLicenseInfoAsync();
+        if (!ContractEnvironment.AtLeast(ContractEnvironment.FirstDetectableVersion.ToString()))
+        {
+            Assert.True(response.IsSuccess, $"{response.StatusCode} {response.Message}");
+            Assert.Null(response.Body!["Response"]!["Version"]);
+            return;
+        }
+
         Assert.True(response.IsSuccess, $"{response.StatusCode} {response.Message}");
         Assert.False(string.IsNullOrEmpty(response.Body!["Response"]!["Version"]!.GetValue<string>()));
     }

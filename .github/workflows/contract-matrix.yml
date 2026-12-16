@@ -1,0 +1,90 @@
+name: Contract (versions)
+# 実機の Pleasanter に対する契約テストを、版ごとに流す（Issue #69）。**必須チェックにしない。**
+# 版 1 つで数分（イメージの取得と起動）かかるので、PR では流さず、手動と月 1 回だけにする。PR・週 1 回の最新版は contract.yml。
+# 試験は、接続先の版（タグから決める PLEASANTER_CONTRACT_VERSION）に合わせて、Since・Until の境界と版の判定を確かめる（_documents/契約テスト.md）。
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: '版（implem/pleasanter のタグ）を空白区切りで。空なら代表の版。all なら Docker Hub の数字のタグすべて（1.3.29.0 以降。約 100 版・時間がかかる）'
+        required: false
+        default: ''
+  schedule:
+    # 月 1 回（1 日 04:00 UTC）。代表の版だけ
+    - cron: '0 4 1 * *'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  # 代表の版: 各系列の最初と最後、Since・Until・版の判定・列挙の数値が変わる境界の前後（_documents/契約テスト.md の表と合わせる）
+  REPRESENTATIVE_VERSIONS: >-
+    1.3.29.0 1.3.31.0 1.3.32.0 1.3.50.2
+    1.4.0.0 1.4.5.0 1.4.6.0 1.4.9.2 1.4.10.0 1.4.12.0 1.4.13.0 1.4.20.0 1.4.21.0 1.4.23.3
+    1.5.0.0 1.5.11.0
+jobs:
+  versions:
+    name: versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - name: 流す版を決める
+        id: list
+        env:
+          REQUESTED: ${{ inputs.versions }}
+        run: |
+          set -euo pipefail
+          requested="${REQUESTED:-}"
+          if [ -z "$requested" ]; then
+            requested="$REPRESENTATIVE_VERSIONS"
+          elif [ "$requested" = "all" ]; then
+            # Docker Hub の公開 API でタグを列挙する（数字の版だけ。codedefiner・latest・接尾辞つきは除く）
+            url="https://hub.docker.com/v2/repositories/implem/pleasanter/tags?page_size=100"
+            requested=""
+            while [ -n "$url" ] && [ "$url" != "null" ]; do
+              page="$(curl -fsSL "$url")"
+              requested="$requested $(printf '%s' "$page" | jq -r '.results[].name | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$"))' | tr '\n' ' ')"
+              url="$(printf '%s' "$page" | jq -r '.next')"
+            done
+          fi
+          # 形を確かめる（タグとしてそのまま docker に渡すので、数字と点と接尾辞（-r1 など）だけを許す）
+          list=()
+          for v in $requested; do
+            if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9]+)?$ ]]; then
+              echo "版の形が違う: $v" >&2
+              exit 1
+            fi
+            list+=("$v")
+          done
+          matrix="$(printf '%s\n' "${list[@]}" | sort -u -V | jq -R . | jq -cs .)"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "流す版: $matrix"
+  contract:
+    name: contract (${{ matrix.version }})
+    needs: versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        version: ${{ fromJSON(needs.versions.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: ロック済み依存を復元する
+        run: dotnet restore --locked-mode
+      - name: 契約テストを実行する（Pleasanter ${{ matrix.version }} を起動し、終わったら止める）
+        env:
+          CONTRACT_PLEASANTER_TAG: ${{ matrix.version }}
+        run: bash tests/contract/run.sh
