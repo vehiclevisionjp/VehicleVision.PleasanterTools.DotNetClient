@@ -352,6 +352,7 @@ public sealed partial class PleasanterApiClient
         return new PleasanterResponse<T>(response.ErrorKind, response.StatusCode, response.Id, response.Message, response.Body, value)
         {
             RetryAfter = response.RetryAfter,
+            RawBody = response.RawBody,
         };
     }
 
@@ -387,6 +388,7 @@ public sealed partial class PleasanterApiClient
             node)
         {
             RetryAfter = response.Value.RetryAfter,
+            RawBody = raw.Text,
         };
     }
 
