@@ -48,6 +48,13 @@ public record PleasanterResponse(
     public TimeSpan? RetryAfter { get; init; }
 
     /// <summary>
+    /// 応答の本文をそのまま（文字列）。<see cref="Body"/> は JSON でないと <c>null</c> になるが、これは残る
+    /// （経路の途中の HTML のエラーページなど。診断や監査に使う）。応答が返らなかったとき・バイナリの応答では <c>null</c>。
+    /// このライブラリは出力しない。応答に秘密が含まれうるので、ログへ出すかは呼び出し側が決める。
+    /// </summary>
+    public string? RawBody { get; init; }
+
+    /// <summary>
     /// 応答の本文にある <c>StatusCode</c>（Pleasanter のアプリケーションのステータス）。本文に無い・整数でなければ <c>null</c>。
     /// HTTP が 200 でも、これが 200 以外なら <see cref="ErrorKind"/> は失敗の分類になる（<see cref="StatusCode"/> は HTTP のまま）。
     /// </summary>
