@@ -48,6 +48,13 @@ public record PleasanterResponse(
     public TimeSpan? RetryAfter { get; init; }
 
     /// <summary>
+    /// 応答の本文をそのまま（文字列）。<see cref="Body"/> は JSON でないと <c>null</c> になるが、これは残る
+    /// （経路の途中の HTML のエラーページなど。診断や監査に使う）。応答が返らなかったとき・バイナリの応答では <c>null</c>。
+    /// このライブラリは出力しない。応答に秘密が含まれうるので、ログへ出すかは呼び出し側が決める。
+    /// </summary>
+    public string? RawBody { get; init; }
+
+    /// <summary>
     /// 応答の本文にある <c>StatusCode</c>（Pleasanter のアプリケーションのステータス）。本文に無い・整数でなければ <c>null</c>。
     /// HTTP が 200 でも、これが 200 以外なら <see cref="ErrorKind"/> は失敗の分類になる（<see cref="StatusCode"/> は HTTP のまま）。
     /// </summary>
@@ -123,7 +130,15 @@ public sealed class PleasanterEnvelope<TResponse>
 /// <param name="Content">中身。呼び出しの間だけ読む（閉じない）。</param>
 /// <param name="FileName">ファイル名。</param>
 /// <param name="ContentType">Content-Type（例: <c>text/csv</c>）。無ければ <c>application/octet-stream</c>。</param>
-public sealed record PleasanterFile(Stream Content, string FileName, string? ContentType = null);
+public sealed record PleasanterFile(Stream Content, string FileName, string? ContentType = null)
+{
+    /// <summary>
+    /// 分割して送るときの、この断片の範囲（<c>bytes 0-1023/4096</c> 形式。<c>Content-Range</c> ヘッダーの値）。
+    /// 付けると、ファイル部分に <c>Content-Range</c> を付けて送る（<c>Binaries/upload</c> は断片を受け取り、最後の断片で確定する）。
+    /// 形式が不正なら、通信の前に <see cref="ArgumentException"/>。無ければ付けない（従来どおり 1 回で送る）。
+    /// </summary>
+    public string? ContentRange { get; init; }
+}
 
 /// <summary>型付けしていない JSON の値を、利用者が選んだ型へ読む。</summary>
 public static class PleasanterJsonElementExtensions

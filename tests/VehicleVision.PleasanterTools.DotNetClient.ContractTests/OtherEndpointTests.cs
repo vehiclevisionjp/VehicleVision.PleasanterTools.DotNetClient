@@ -13,6 +13,12 @@ public sealed class OtherEndpointTests(ContractFixture fixture)
     [ContractFact]
     public async Task 版は_GetLicenseInfo_から取れる()
     {
+        if (!ContractEnvironment.AtLeast(ContractEnvironment.FirstDetectableVersion.ToString()))
+        {
+            await 版を自動で取れない版では_null_になり_明示した版が使われる();
+            return;
+        }
+
         var version = await Client.GetServerVersionAsync();
         Assert.NotNull(version);
         Assert.True(version >= new Version(1, 4, 21, 0));
@@ -24,6 +30,33 @@ public sealed class OtherEndpointTests(ContractFixture fixture)
         var response = await Client.Utility.GetLicenseInfoAsync();
         Assert.True(response.IsSuccess);
         Assert.Equal(version.ToString(), response.Body!["Response"]!["Version"]!.GetValue<string>());
+    }
+
+    /// <summary>
+    /// 1.4.21.0 より前: 自動の判定は <c>null</c>（1.4.13.0〜1.4.20.0 は口は在るが <c>Version</c> が無い、より前は口が無い 404）。
+    /// <see cref="PleasanterOptions.ServerVersion"/> を明示すれば、その版が使われる（_documents/クライアントの生成と版の判定.md。Issue #73・#69）。
+    /// </summary>
+    private async Task 版を自動で取れない版では_null_になり_明示した版が使われる()
+    {
+        var target = ContractEnvironment.TargetVersion!;
+        Assert.Equal(target, await Client.GetServerVersionAsync());
+
+        using var http = new HttpClient();
+        var options = ContractEnvironment.CreateOptions();
+        var detecting = new PleasanterApiClient(http, new PleasanterOptions { BaseUrl = options.BaseUrl, ApiKey = options.ApiKey });
+        Assert.Null(await detecting.GetServerVersionAsync());
+
+        var info = await detecting.Utility.GetLicenseInfoAsync();
+        if (ContractEnvironment.AtLeast("1.4.13.0"))
+        {
+            Assert.True(info.IsSuccess, $"{info.StatusCode} {info.Message}");
+            Assert.Null(info.Body!["Response"]!["Version"]);
+        }
+        else
+        {
+            Assert.Equal(404, info.StatusCode);
+            await ContractEnvironment.AssertNotSupportedAsync(() => Client.Utility.GetLicenseInfoAsync(), "1.4.13.0");
+        }
     }
 
     [ContractFact]
@@ -153,10 +186,25 @@ public sealed class OtherEndpointTests(ContractFixture fixture)
     [ContractFact]
     public async Task 無い添付の取得は_Permanent_で_中身が無い()
     {
+        // 無い添付の getstream は、どの版も /errors へ 302 で飛ばす（試した 8 版。Issue #69）。
+        // 試験の既定のクライアント（リダイレクトを辿る素の HttpClient）では、辿った先の /errors が、新しい版（1.5.11.0）は 404、旧い版（1.3.29.0）は 500（Transient に見える）
         var stream = await Client.Binaries.GetStreamAsync(new string('0', 32));
         Assert.False(stream.IsSuccess);
-        Assert.Equal(PleasanterErrorKind.Permanent, stream.ErrorKind);
         Assert.Null(stream.Content);
+        if (stream.StatusCode != 500)
+        {
+            Assert.Equal(404, stream.StatusCode);
+            Assert.Equal(PleasanterErrorKind.Permanent, stream.ErrorKind);
+        }
+
+        // 推奨のリダイレクトを辿らないクライアント（PleasanterHttp.CreateClient）なら、どの版でも 302 の恒久的な失敗になる
+        using var http = PleasanterHttp.CreateClient();
+        var noRedirect = new PleasanterApiClient(http, ContractEnvironment.CreateOptions());
+        var direct = await noRedirect.Binaries.GetStreamAsync(new string('0', 32));
+        Assert.False(direct.IsSuccess);
+        Assert.Null(direct.Content);
+        Assert.Equal(PleasanterErrorKind.Permanent, direct.ErrorKind);
+        Assert.Equal(302, direct.StatusCode);
 
         var meta = await Client.Binaries.GetAsync(new string('0', 32));
         Assert.False(meta.IsSuccess);
@@ -165,6 +213,12 @@ public sealed class OtherEndpointTests(ContractFixture fixture)
     [ContractFact]
     public async Task クエリ文字列の真偽値は_true_で受け付けられる()
     {
+        if (!ContractEnvironment.AtLeast("1.3.32.0"))
+        {
+            await ContractEnvironment.AssertNotSupportedAsync(() => Client.BackgroundTasks.RebuildSearchIndexesAsync(noLog: true), "1.3.32.0");
+            return;
+        }
+
         var response = await Client.BackgroundTasks.RebuildSearchIndexesAsync(noLog: true);
         Assert.True(response.IsSuccess, $"{response.StatusCode} {response.Message}");
     }

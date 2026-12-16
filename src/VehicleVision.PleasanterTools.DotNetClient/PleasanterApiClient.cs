@@ -295,6 +295,16 @@ public sealed partial class PleasanterApiClient
     {
         var content = new StreamContent(new NonClosingStream(file.Content));
         content.Headers.ContentType = MediaTypeHeaderValue.Parse(file.ContentType ?? "application/octet-stream");
+        if (!string.IsNullOrWhiteSpace(file.ContentRange))
+        {
+            if (!ContentRangeHeaderValue.TryParse(file.ContentRange, out var range))
+            {
+                throw new ArgumentException("ContentRange は bytes 0-1023/4096 の形式で指定してください。", nameof(file));
+            }
+
+            content.Headers.ContentRange = range;
+        }
+
         return content;
     }
 
@@ -342,6 +352,7 @@ public sealed partial class PleasanterApiClient
         return new PleasanterResponse<T>(response.ErrorKind, response.StatusCode, response.Id, response.Message, response.Body, value)
         {
             RetryAfter = response.RetryAfter,
+            RawBody = response.RawBody,
         };
     }
 
@@ -377,6 +388,7 @@ public sealed partial class PleasanterApiClient
             node)
         {
             RetryAfter = response.Value.RetryAfter,
+            RawBody = raw.Text,
         };
     }
 
