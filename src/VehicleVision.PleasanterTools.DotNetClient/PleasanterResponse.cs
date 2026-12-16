@@ -123,7 +123,15 @@ public sealed class PleasanterEnvelope<TResponse>
 /// <param name="Content">中身。呼び出しの間だけ読む（閉じない）。</param>
 /// <param name="FileName">ファイル名。</param>
 /// <param name="ContentType">Content-Type（例: <c>text/csv</c>）。無ければ <c>application/octet-stream</c>。</param>
-public sealed record PleasanterFile(Stream Content, string FileName, string? ContentType = null);
+public sealed record PleasanterFile(Stream Content, string FileName, string? ContentType = null)
+{
+    /// <summary>
+    /// 分割して送るときの、この断片の範囲（<c>bytes 0-1023/4096</c> 形式。<c>Content-Range</c> ヘッダーの値）。
+    /// 付けると、ファイル部分に <c>Content-Range</c> を付けて送る（<c>Binaries/upload</c> は断片を受け取り、最後の断片で確定する）。
+    /// 形式が不正なら、通信の前に <see cref="ArgumentException"/>。無ければ付けない（従来どおり 1 回で送る）。
+    /// </summary>
+    public string? ContentRange { get; init; }
+}
 
 /// <summary>型付けしていない JSON の値を、利用者が選んだ型へ読む。</summary>
 public static class PleasanterJsonElementExtensions
