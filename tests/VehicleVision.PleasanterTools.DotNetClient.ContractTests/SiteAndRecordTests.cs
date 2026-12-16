@@ -213,10 +213,10 @@ public sealed class SiteAndRecordTests(ContractFixture fixture)
     }
 
     [ContractFact]
-    public async Task 列挙の数値が版で変わる_DataChange_Types_を名前で送り_版に合わせて読める()
+    public async Task 列挙の数値が版で変わる_DataChange_Types_を名前で送り_名前で読める()
     {
-        // DataChange.Types は 1.4.10.0 で InputValueFormula（3）が途中に入り、InputDate 以降の数値が 1 つずつ繰り下がった（[ValueBefore]。Issue #69）
-        var expectedNumber = ContractEnvironment.AtLeast("1.4.10.0") ? 4 : 3;
+        // DataChange.Types は 1.4.10.0 で InputValueFormula（3）が途中に入り、InputDate 以降の数値が 1 つずつ繰り下がった（[ValueBefore]）。
+        // クライアントは名前で送る。サーバーは、試した全版（1.3.29.0〜1.5.11.0）で名前（文字列）で返した（Issue #69）。数値の読み替えは、数値で返る場合の備え
         var id = await fixture.CreateResultsSiteAsync("契約-enum-" + ContractFixture.Unique(), new SiteSettings
         {
             ReferenceType = "Results",
@@ -236,12 +236,8 @@ public sealed class SiteAndRecordTests(ContractFixture fixture)
             var got = await Client.Items.GetSiteAsync(id);
             Assert.True(got.IsSuccess, $"{got.StatusCode} {got.Message}");
             var raw = got.Value!.Response!.Data!.Value.GetProperty("SiteSettings").GetProperty("Processes")[0].GetProperty("DataChanges")[0].GetProperty("Type");
-
-            // サーバーが数値で返すなら、版ごとの数値を確かめる（名前で返す版なら、この確かめは要らない）
-            if (raw.ValueKind == JsonValueKind.Number)
-            {
-                Assert.Equal(expectedNumber, raw.GetInt32());
-            }
+            Assert.Equal(JsonValueKind.String, raw.ValueKind);
+            Assert.Equal("InputDate", raw.GetString());
 
             // クライアントは、接続先の版に合わせて読み替える
             var settings = await Client.DeserializeAsync<SiteSettings>(got.Value.Response.Data.Value.GetProperty("SiteSettings"));

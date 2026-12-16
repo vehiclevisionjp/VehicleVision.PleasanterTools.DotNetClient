@@ -186,8 +186,8 @@ public sealed class OtherEndpointTests(ContractFixture fixture)
     [ContractFact]
     public async Task 無い添付の取得は_Permanent_で_中身が無い()
     {
-        // 試験の既定のクライアント（リダイレクトを辿る素の HttpClient）。新しい版は 404 を返す。
-        // 旧い版（1.3.29.0 で確認。Issue #69）は /errors へ 302 で飛ばし、辿った先が 500 になるので Transient に見える
+        // 無い添付の getstream は、どの版も /errors へ 302 で飛ばす（試した 8 版。Issue #69）。
+        // 試験の既定のクライアント（リダイレクトを辿る素の HttpClient）では、辿った先の /errors が、新しい版（1.5.11.0）は 404、旧い版（1.3.29.0）は 500（Transient に見える）
         var stream = await Client.Binaries.GetStreamAsync(new string('0', 32));
         Assert.False(stream.IsSuccess);
         Assert.Null(stream.Content);
@@ -197,14 +197,14 @@ public sealed class OtherEndpointTests(ContractFixture fixture)
             Assert.Equal(PleasanterErrorKind.Permanent, stream.ErrorKind);
         }
 
-        // 推奨のリダイレクトを辿らないクライアント（PleasanterHttp.CreateClient）なら、どの版でも恒久的な失敗（404 か 302）になる
+        // 推奨のリダイレクトを辿らないクライアント（PleasanterHttp.CreateClient）なら、どの版でも 302 の恒久的な失敗になる
         using var http = PleasanterHttp.CreateClient();
         var noRedirect = new PleasanterApiClient(http, ContractEnvironment.CreateOptions());
         var direct = await noRedirect.Binaries.GetStreamAsync(new string('0', 32));
         Assert.False(direct.IsSuccess);
         Assert.Null(direct.Content);
         Assert.Equal(PleasanterErrorKind.Permanent, direct.ErrorKind);
-        Assert.Contains(direct.StatusCode ?? 0, new[] { 302, 404 });
+        Assert.Equal(302, direct.StatusCode);
 
         var meta = await Client.Binaries.GetAsync(new string('0', 32));
         Assert.False(meta.IsSuccess);
