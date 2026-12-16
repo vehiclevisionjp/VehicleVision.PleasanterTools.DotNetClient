@@ -32,6 +32,7 @@ API キーは、環境変数や Git 管理外の設定から読んでくださ�
   - **旧名（`PLEASANTER_BASE_URL`・`PLEASANTER_API_KEY`・`PLEASANTER_SERVER_VERSION`・`PLEASANTER_ALLOW_INSECURE_HTTP`）は読みません（設定されていても無視します）。** 旧名だけの環境は、新名が未設定として `InvalidOperationException` で失敗します。新名へ書き換えてください
 
 - 結果は `PleasanterResponse` で返し、失敗は例外にせず `ErrorKind` で分類します（クライアントは再試行しません）
+- **分割アップロード**: `new PleasanterFile(stream, "a.bin") { ContentRange = "bytes 0-1023/4096" }` のように断片の範囲を指定すると、`Binaries.UploadAsync` がファイル部分に `Content-Range` を付けて送ります（Pleasanter は断片を受け取り、最後の断片で確定します）。形式が不正なら通信の前に `ArgumentException` です。指定しなければ従来どおり 1 回で送ります。断片の切り出しと順序は呼び出し側の仕事です
 - **`Retry-After`**: 応答の HTTP ヘッダ `Retry-After`（429・503 などで付く）を `PleasanterResponse.RetryAfter`（`TimeSpan?`）で読めます。再送するか・いつ送るかは、これまでどおり呼び出し側が決めます
   - 秒指定も HTTP-date も読みます。日時は応答を受け取った時点の現在時刻との差で、負の秒・過去の日時は `TimeSpan.Zero` です
   - ヘッダが無い・読めない値・応答が返らなかった（`Unknown`）ときは `null` です。**上限の丸めはしません**（待たせる上限は呼び出し側で決めます）
