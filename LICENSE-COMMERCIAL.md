@@ -67,6 +67,9 @@ Core は AGPL-3.0-or-later と商用ライセンスのデュアルライセン�
 - VehicleVision.PleasanterTools 以外へ組み込む場合
 <!-- license:end dotnetclient-terms -->
 
+<!-- license:begin sessionlink-terms=off -->
+<!-- license:end sessionlink-terms -->
+
 <!-- license:begin sni-terms=off -->
 <!-- license:end sni-terms -->
 
